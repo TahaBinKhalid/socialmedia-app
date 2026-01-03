@@ -1,0 +1,2162 @@
+{% extends 'base.html' %}
+
+{% block title %}Feed - SocialApp{% endblock %}
+
+{% block content %}
+<style>
+    /* Modern Color Scheme */
+    :root {
+        --primary: #4361ee;
+        --primary-dark: #3a0ca3;
+        --secondary: #7209b7;
+        --accent: #f72585;
+        --success: #4cc9f0;
+        --light: #f8f9fa;
+        --dark: #212529;
+        --gray: #6c757d;
+        --light-gray: #e9ecef;
+        --border: #dee2e6;
+        --card-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+        --hover-shadow: 0 15px 50px rgba(67, 97, 238, 0.15);
+        --error: #ff4757;
+        --warning: #ffa502;
+    }
+    
+    /* Fix overlapping issues */
+    body {
+        overflow-x: hidden;
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        min-height: 100vh;
+    }
+    
+    .navbar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 1000;
+        background: rgba(30, 0, 255, 0.95);
+        backdrop-filter: blur(10px);
+    }
+    
+    .container {
+        margin-top: 80px;
+        padding: 0 15px;
+    }
+    
+    /* Main Feed Layout */
+    .feed-wrapper {
+        display: grid;
+        grid-template-columns: 300px 1fr 350px;
+        gap: 2rem;
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 20px 0;
+        min-height: calc(100vh - 100px);
+    }
+    
+    @media (max-width: 1200px) {
+        .feed-wrapper {
+            grid-template-columns: 280px 1fr;
+        }
+        .right-sidebar {
+            display: none;
+        }
+    }
+    
+    @media (max-width: 992px) {
+        .feed-wrapper {
+            grid-template-columns: 250px 1fr;
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .feed-wrapper {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+        .left-sidebar {
+            display: none;
+        }
+    }
+    
+    /* Sidebar Styling */
+    .left-sidebar {
+        position: sticky;
+        top: 100px;
+        height: fit-content;
+        z-index: 1;
+    }
+    
+    .right-sidebar {
+        position: sticky;
+        top: 100px;
+        height: fit-content;
+        z-index: 1;
+    }
+    
+    /* User Profile Card */
+    .user-card {
+        background: linear-gradient(135deg, var(--light), var(--light-gray));
+        border-radius: 20px;
+        padding: 1.5rem;
+        text-align: center;
+        margin-bottom: 1.5rem;
+        box-shadow: var(--card-shadow);
+        border: 2px solid rgba(255, 255, 255, 0.1);
+        color: var(--dark);
+    }
+    
+    .user-avatar-large {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #4361ee, #7209b7);
+        margin: 0 auto 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        font-weight: bold;
+        color: white;
+        border: 4px solid white;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        background-size: cover;
+        background-position: center;
+    }
+    
+    .user-stats {
+        display: flex;
+        justify-content: space-around;
+        margin: 1.5rem 0;
+        padding: 1rem 0;
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+    }
+    
+    .stat {
+        text-align: center;
+    }
+    
+    .stat-value {
+        font-size: 1.5rem;
+        font-weight: bold;
+        display: block;
+        color: var(--primary);
+    }
+    
+    .stat-label {
+        font-size: 0.85rem;
+        opacity: 0.9;
+        color: var(--gray);
+    }
+    
+    /* Edit Profile Button */
+    .edit-profile-btn {
+        width: 100%;
+        padding: 0.8rem;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-top: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+    
+    .edit-profile-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--hover-shadow);
+    }
+    
+    /* Shortcuts */
+    .shortcuts {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        box-shadow: var(--card-shadow);
+        border: 1px solid var(--border);
+    }
+    
+    .shortcut-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.8rem;
+        border-radius: 12px;
+        margin-bottom: 0.5rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        color: var(--dark);
+    }
+    
+    .shortcut-item:hover {
+        background: linear-gradient(90deg, rgba(67, 97, 238, 0.1) 0%, rgba(114, 9, 183, 0.1) 100%);
+        transform: translateX(5px);
+        color: var(--primary);
+    }
+    
+    .shortcut-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, var(--success), var(--primary));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.2rem;
+    }
+    
+    /* Main Feed */
+    .main-feed {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        min-width: 0;
+    }
+    
+    /* Stories Section */
+    .stories-section {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        box-shadow: var(--card-shadow);
+        border: 1px solid var(--border);
+        overflow-x: auto;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+    
+    .stories-section::-webkit-scrollbar {
+        display: none;
+    }
+    
+    .stories-wrapper {
+        display: flex;
+        gap: 1rem;
+        padding: 0.5rem 0;
+        min-width: max-content;
+    }
+    
+    .story-item {
+        flex-shrink: 0;
+        width: 80px;
+        text-align: center;
+        cursor: pointer;
+        transition: transform 0.3s ease;
+    }
+    
+    .story-item:hover {
+        transform: translateY(-5px);
+    }
+    
+    .story-avatar {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        margin: 0 auto 0.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+        border: 3px solid var(--primary);
+        background-size: cover;
+        background-position: center;
+    }
+    
+    .story-avatar.add-story {
+        background: var(--light);
+        border: 2px dashed var(--gray);
+        color: var(--gray);
+        font-size: 1.5rem;
+    }
+    
+    .story-name {
+        font-size: 0.8rem;
+        color: var(--dark);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    
+    /* Create Post Card */
+    .create-post-card {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        box-shadow: var(--card-shadow);
+        border: 1px solid var(--border);
+        animation: slideIn 0.5s ease;
+    }
+    
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .create-post-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .mini-avatar {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+        font-size: 1.2rem;
+        border: 3px solid white;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        background-size: cover;
+        background-position: center;
+        flex-shrink: 0;
+        background: linear-gradient(135deg, #4361ee, #7209b7);
+    }
+    
+    /* Post Cards */
+    .post-card {
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: var(--card-shadow);
+        border: 1px solid var(--border);
+        animation: fadeIn 0.5s ease;
+        margin-bottom: 1.5rem;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    
+    .post-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1.5rem 1.5rem 1rem;
+    }
+    
+    .post-user-info {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        flex: 1;
+        min-width: 0;
+    }
+    
+    .post-avatar {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+        font-size: 1.2rem;
+        border: 3px solid white;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        background-size: cover;
+        background-position: center;
+        flex-shrink: 0;
+        background: linear-gradient(135deg, #4361ee, #7209b7);
+    }
+    
+    .post-user-details {
+        flex: 1;
+        min-width: 0;
+    }
+    
+    .post-user-details h4 {
+        margin: 0;
+        color: var(--dark);
+        font-size: 1rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    
+    .post-user-details p {
+        margin: 0;
+        color: var(--gray);
+        font-size: 0.85rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    
+    /* Post Content */
+    .post-content {
+        padding: 1rem 1.5rem;
+        color: var(--dark);
+        line-height: 1.6;
+    }
+    
+    /* Post Actions */
+    .post-actions {
+        display: flex;
+        justify-content: space-around;
+        padding: 1rem 1.5rem;
+        border-top: 1px solid var(--border);
+    }
+    
+    .post-action-btn {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: none;
+        border: none;
+        color: var(--gray);
+        cursor: pointer;
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+    }
+    
+    .post-action-btn:hover {
+        background: var(--light-gray);
+        color: var(--primary);
+    }
+    
+    /* Right Sidebar Cards */
+    .follow-card, .trending-card {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        box-shadow: var(--card-shadow);
+        border: 1px solid var(--border);
+        animation: slideInRight 0.5s ease;
+    }
+    
+    .trending-card {
+        background: linear-gradient(135deg, var(--secondary), var(--accent));
+        color: white;
+        border: none;
+    }
+    
+    @keyframes slideInRight {
+        from {
+            opacity: 0;
+            transform: translateX(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+    
+    /* Who to Follow */
+    .trending-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.8rem 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .trending-item:last-child {
+        border-bottom: none;
+    }
+    
+    .trending-number {
+        font-weight: bold;
+        font-size: 1.2rem;
+        opacity: 0.9;
+    }
+    
+    .trending-tag {
+        flex: 1;
+        margin: 0 1rem;
+    }
+    
+    .trending-count {
+        background: rgba(255, 255, 255, 0.2);
+        padding: 0.2rem 0.5rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+    }
+    
+    /* Real Users in Who to Follow */
+    .real-user-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        border-radius: 12px;
+        margin-bottom: 1rem;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        text-decoration: none;
+        color: inherit;
+    }
+    
+    .real-user-item:hover {
+        background: linear-gradient(90deg, rgba(67, 97, 238, 0.1) 0%, rgba(114, 9, 183, 0.1) 100%);
+        transform: translateX(5px);
+    }
+    
+    .real-user-avatar {
+        width: 45px;
+        height: 45px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+        font-size: 1rem;
+        background-size: cover;
+        background-position: center;
+        flex-shrink: 0;
+    }
+    
+    .real-user-info {
+        flex: 1;
+        min-width: 0;
+    }
+    
+    .real-user-info h4 {
+        margin: 0;
+        color: var(--dark);
+        font-size: 0.95rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    
+    .real-user-info p {
+        margin: 0;
+        color: var(--gray);
+        font-size: 0.85rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    
+    /* Follow Button */
+    .btn-follow {
+        background: var(--primary);
+        color: white;
+        border: none;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 0.85rem;
+        white-space: nowrap;
+    }
+    
+    .btn-follow:hover {
+        background: var(--primary-dark);
+        transform: scale(1.05);
+    }
+    
+    .btn-follow.following {
+        background: var(--light-gray);
+        color: var(--gray);
+    }
+    
+    /* Loading Animation */
+    .loading-posts {
+        text-align: center;
+        padding: 3rem;
+        color: var(--gray);
+        background: white;
+        border-radius: 20px;
+        box-shadow: var(--card-shadow);
+    }
+    
+    .loading-spinner {
+        width: 50px;
+        height: 50px;
+        border: 3px solid var(--light-gray);
+        border-top: 3px solid var(--primary);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 1rem;
+    }
+    
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    
+    /* Modal for Edit Profile */
+    .modal-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 2000;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+    }
+    
+    .modal-content {
+        background: white;
+        border-radius: 20px;
+        padding: 2rem;
+        max-width: 500px;
+        width: 100%;
+        max-height: 90vh;
+        overflow-y: auto;
+        box-shadow: var(--card-shadow);
+        animation: modalSlideIn 0.3s ease;
+    }
+    
+    @keyframes modalSlideIn {
+        from {
+            opacity: 0;
+            transform: translateY(-30px) scale(0.95);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    /* Post Features */
+    .post-features {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 16px;
+        border-top: 1px solid #e0e0e0;
+        background: #fdfdfd;
+        border-radius: 0 0 12px 12px;
+    }
+
+    .post-options {
+        display: flex;
+        gap: 10px;
+    }
+
+    /* Base style for all option buttons */
+    .post-option-btn {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 14px;
+        border: none;
+        border-radius: 20px;
+        background: transparent;
+        color: #5f6368;
+        font-weight: 600;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: all 0.2s ease-in-out;
+    }
+
+    /* Hover effects for options */
+    .post-option-btn:hover {
+        background-color: rgba(0, 0, 0, 0.05);
+    }
+
+    /* The Publish Button */
+    .btn-publish {
+        background: linear-gradient(135deg, #1877f2, #0056b3);
+        color: white;
+        border: none;
+        padding: 10px 24px;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 0.95rem;
+        cursor: pointer;
+        box-shadow: 0 4px 6px rgba(24, 119, 242, 0.2);
+        transition: transform 0.1s, box-shadow 0.2s, background 0.3s;
+    }
+
+    .btn-publish:hover {
+        background: linear-gradient(135deg, #166fe5, #004a99);
+        box-shadow: 0 6px 12px rgba(24, 119, 242, 0.3);
+        transform: translateY(-1px);
+    }
+
+    .btn-publish:active {
+        transform: translateY(1px);
+        box-shadow: 0 2px 4px rgba(24, 119, 242, 0.2);
+    }
+
+    .btn-publish:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+    }
+
+    /* Image Preview Styling */
+    .image-preview {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 10px;
+    }
+
+    .image-preview img {
+        width: 100px;
+        height: 100px;
+        object-fit: cover;
+        border-radius: 8px;
+        border: 2px solid #1877f2;
+    }    
+
+    #postContent {
+        width: 100%;
+        padding: 15px;
+        border: 1px solid transparent;
+        border-radius: 12px;
+        background-color: #f0f2f5;
+        font-size: 1.1rem;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        resize: none;
+        outline: none;
+        transition: all 0.3s ease;
+        color: #1c1e21;
+        min-height: 115px;
+    }
+
+    /* Placeholder styling */
+    #postContent::placeholder {
+        color: #65676b;
+        font-weight: 400;
+    }
+
+    /* Modern focus effect */
+    #postContent:focus {
+        background-color: #ffffff;
+        border-color: #1877f2;
+        box-shadow: 0 0 0 4px rgba(24, 119, 242, 0.1);
+    }
+
+    #postContent::-webkit-scrollbar {
+        width: 0px;
+    }
+
+    /* Notification Styles */
+    .notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 15px 20px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        z-index: 10000;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        animation: slideInRight 0.3s ease;
+        max-width: 350px;
+        backdrop-filter: blur(10px);
+    }
+
+    .notification-success {
+        background: linear-gradient(135deg, #4CAF50, #45a049);
+        color: white;
+        border-left: 5px solid #2E7D32;
+    }
+
+    .notification-error {
+        background: linear-gradient(135deg, #f44336, #d32f2f);
+        color: white;
+        border-left: 5px solid #c62828;
+    }
+
+    .notification-warning {
+        background: linear-gradient(135deg, #ff9800, #f57c00);
+        color: white;
+        border-left: 5px solid #ef6c00;
+    }
+
+    .notification-info {
+        background: linear-gradient(135deg, #2196F3, #1976D2);
+        color: white;
+        border-left: 5px solid #1565C0;
+    }
+
+    .notification-close {
+        background: none;
+        border: none;
+        color: rgba(255,255,255,0.8);
+        cursor: pointer;
+        padding: 5px;
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s;
+    }
+
+    .notification-close:hover {
+        background: rgba(255,255,255,0.1);
+        color: white;
+    }
+
+    /* Cancel and Save Buttons */
+    .btn-cancel {
+        padding: 0.8rem 1.5rem;
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        background: white;
+        color: var(--dark);
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s;
+    }
+
+    .btn-cancel:hover {
+        background: var(--light-gray);
+    }
+
+    .btn-save {
+        padding: 0.8rem 1.5rem;
+        border: none;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #4361ee, #7209b7);
+        color: white;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s;
+    }
+
+    .btn-save:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--hover-shadow);
+    }
+
+    /* Cooldown Warning */
+    .cooldown-warning {
+        font-size: 0.85rem;
+        color: var(--warning);
+        margin-top: 5px;
+        display: none;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .post-submission-info {
+        font-size: 0.75rem;
+        color: var(--gray);
+        text-align: center;
+        margin-top: 10px;
+        padding: 5px;
+        background: var(--light);
+        border-radius: 5px;
+    }
+</style>
+
+<div class="feed-wrapper">
+    <!-- Left Sidebar -->
+    <div class="left-sidebar">
+        <!-- User Profile Card -->
+        <div class="user-card">
+            <div class="user-avatar-large" id="userProfileAvatar">
+                {{ user.username|first|upper }}
+            </div>
+            <h3 style="margin: 0 0 0.5rem; font-weight: bold;">{{ user.username }}</h3>
+            <p style="opacity: 0.9; margin-bottom: 1rem; font-size: 0.9rem;" id="userBio">
+                {% if user.profile.bio %}
+                    {{ user.profile.bio|truncatechars:50 }}
+                {% else %}
+                    Welcome to SocialApp! 🌟
+                {% endif %}
+            </p>
+            <div class="user-stats">
+                <div class="stat">
+                    <span class="stat-value" id="userPostCount">{{ user.posts.count }}</span>
+                    <span class="stat-label">Posts</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-value" id="userFollowerCount">{{ user.profile.followers.count }}</span>
+                    <span class="stat-label">Followers</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-value">{{ user.following.count }}</span>
+                    <span class="stat-label">Following</span>
+                </div>
+            </div>
+            <button class="edit-profile-btn" onclick="openEditProfileModal()">
+                <i class="fas fa-user-edit"></i> Edit Profile
+            </button>
+        </div>
+        
+        <!-- Quick Shortcuts -->
+        <div class="shortcuts">
+            <h4 style="margin: 0 0 1rem; font-weight: bold;">
+                <i class="fas fa-bolt"></i> Quick Access
+            </h4>
+            <a href="/profile/{{ user.username }}/" class="shortcut-item">
+                <div class="shortcut-icon">
+                    <i class="fas fa-user"></i>
+                </div>
+                <span>My Profile</span>
+            </a>
+            <a href="/friends/" class="shortcut-item">
+                <div class="shortcut-icon" style="background: linear-gradient(135deg, #f72585, #7209b7);">
+                    <i class="fas fa-users"></i>
+                </div>
+                <span>Friends</span>
+            </a>
+            <a href="/create-post/" class="shortcut-item">
+                <div class="shortcut-icon" style="background: linear-gradient(135deg, #4361ee, #3a0ca3);">
+                    <i class="fas fa-plus-circle"></i>
+                </div>
+                <span>Create Post</span>
+            </a>
+            <a href="/explore/" class="shortcut-item">
+                <div class="shortcut-icon" style="background: linear-gradient(135deg, #7209b7, #560bad);">
+                    <i class="fas fa-compass"></i>
+                </div>
+                <span>Explore</span>
+            </a>
+            <a href="/settings/" class="shortcut-item">
+                <div class="shortcut-icon" style="background: linear-gradient(135deg, #560bad, #3a0ca3);">
+                    <i class="fas fa-cog"></i>
+                </div>
+                <span>Settings</span>
+            </a>
+        </div>
+    </div>
+    
+    <!-- Main Feed Content -->
+    <div class="main-feed">
+        <!-- Stories Section -->
+        <div class="stories-section">
+            <div class="stories-wrapper">
+                <div class="story-item" onclick="addStory()">
+                    <div class="story-avatar add-story">
+                        <i class="fas fa-plus"></i>
+                    </div>
+                    <div class="story-name">Add Story</div>
+                </div>
+                {% for story_user in users|slice:":5" %}
+                {% if story_user.username != user.username %}
+                <div class="story-item" onclick="viewProfile('{{ story_user.username }}')">
+                    <div class="story-avatar" style="background: linear-gradient(135deg, #f72585, #7209b7);">
+                        {{ story_user.username|first|upper }}
+                    </div>
+                    <div class="story-name">{{ story_user.username|truncatechars:8 }}</div>
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+        
+        <!-- Create Post Card -->
+        <div class="create-post-card">
+            <div class="create-post-header">
+                <div class="mini-avatar" id="userMiniAvatar">
+                    {{ user.username|first|upper }}
+                </div>
+                <div class="post-input-wrapper" style="flex: 1;">
+                    <textarea id="postContent" placeholder="What's on your mind, {{ user.username }}? Share something awesome! 😊" rows="2"></textarea>
+                </div>
+            </div>
+            
+            <form id="createPostForm" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                <div id="imagePreview" class="image-preview"></div>
+                
+                <!-- Cooldown Warning -->
+                <div id="cooldownWarning" class="cooldown-warning">
+                    <i class="fas fa-clock"></i>
+                    <span id="cooldownMessage"></span>
+                </div>
+
+                <div class="post-features">
+                    <div class="post-options">
+                        <label for="postImage" class="post-option-btn">
+                            <i class="fas fa-image"></i> Photo
+                        </label>
+                        <button type="button" class="post-option-btn" onclick="showEmojiPicker()">
+                            <i class="fas fa-smile"></i> Emoji
+                        </button>
+                        <button type="button" class="post-option-btn" onclick="tagFriends()">
+                            <i class="fas fa-user-tag"></i> Tag
+                        </button>
+                    </div>
+
+                    <input type="file" id="postImage" name="images" accept="image/*" multiple style="display: none;">
+                    
+                    <button type="submit" class="btn-publish" id="publishBtn">
+                        <span id="publishText">Publish Post</span>
+                    </button>
+                </div>
+                
+                <!-- Submission Info -->
+                <div class="post-submission-info">
+                    <i class="fas fa-info-circle"></i>
+                    You can post again in <span id="nextPostTime">3</span> seconds
+                </div>
+            </form>
+        </div>
+        
+        <!-- Posts Feed -->
+        <div id="postsFeed" class="posts-feed">
+            <div class="loading-posts">
+                <div class="loading-spinner"></div>
+                <p>Loading posts from your network...</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Right Sidebar -->
+    <div class="right-sidebar">
+        <!-- Who to Follow (Real Users) -->
+        <div class="follow-card">
+            <h3 style="font-weight: bold; margin-bottom: 1.5rem;">
+                <i class="fas fa-user-plus" style="color: var(--primary);"></i> Who to Follow
+            </h3>
+            <div id="whoToFollowList">
+                <div class="loading-spinner" style="width: 30px; height: 30px; margin: 2rem auto;"></div>
+            </div>
+            <div style="text-align: center; margin-top: 1rem;">
+                <a href="/explore/" style="color: var(--primary); text-decoration: none; font-weight: 600;">
+                    Show More <i class="fas fa-chevron-right"></i>
+                </a>
+            </div>
+        </div>
+        
+        <!-- Trending Now -->
+        <div class="trending-card">
+            <h3 style="margin: 0 0 1.5rem; font-weight: bold;">
+                <i class="fas fa-fire"></i> Trending Now
+            </h3>
+            <div class="trending-item">
+                <div class="trending-number">#1</div>
+                <div class="trending-tag">SocialMedia</div>
+                <div class="trending-count">New!</div>
+            </div>
+            <div class="trending-item">
+                <div class="trending-number">#2</div>
+                <div class="trending-tag">#DjangoDev</div>
+                <div class="trending-count">Hot</div>
+            </div>
+            <div class="trending-item">
+                <div class="trending-number">#3</div>
+                <div class="trending-tag">#WebDesign</div>
+                <div class="trending-count">Trending</div>
+            </div>
+            <div class="trending-item">
+                <div class="trending-number">#4</div>
+                <div class="trending-tag">#TechCommunity</div>
+                <div class="trending-count">Popular</div>
+            </div>
+        </div>
+        
+        <!-- Events -->
+        <div class="follow-card">
+            <h3 style="font-weight: bold; margin-bottom: 1.5rem;">
+                <i class="fas fa-calendar-alt" style="color: var(--accent);"></i> Upcoming Events
+            </h3>
+            <div class="real-user-item" onclick="joinEvent('dev-conference')">
+                <div class="real-user-avatar" style="background: linear-gradient(135deg, var(--accent), var(--secondary));">
+                    <i class="fas fa-code"></i>
+                </div>
+                <div class="real-user-info">
+                    <h4>Dev Conference 2024</h4>
+                    <p>Tomorrow • 10:00 AM</p>
+                </div>
+                <button class="btn-follow" style="background: var(--accent);">Join</button>
+            </div>
+            <div class="real-user-item" onclick="joinEvent('design-workshop')">
+                <div class="real-user-avatar" style="background: linear-gradient(135deg, var(--success), var(--primary));">
+                    <i class="fas fa-paint-brush"></i>
+                </div>
+                <div class="real-user-info">
+                    <h4>Design Workshop</h4>
+                    <p>Dec 28 • 2:00 PM</p>
+                </div>
+                <button class="btn-follow" style="background: var(--success);">Join</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Profile Modal -->
+<div class="modal-overlay" id="editProfileModal">
+    <div class="modal-content">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <h3 style="margin: 0; font-size: 1.5rem;">
+                <i class="fas fa-user-edit"></i> Edit Profile
+            </h3>
+            <button onclick="closeEditProfileModal()" style="background: none; border: none; font-size: 1.5rem; color: var(--gray); cursor: pointer; padding: 0; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; border-radius: 50%; transition: background 0.3s;">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <form id="editProfileForm" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div style="margin-bottom: 1.5rem;">
+                <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">
+                    Profile Picture
+                </label>
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <div class="mini-avatar" id="modalProfileAvatar" style="width: 80px; height: 80px; font-size: 2rem;">
+                        {{ user.username|first|upper }}
+                    </div>
+                    <div>
+                        <label for="profilePictureInput" class="post-option-btn" style="cursor: pointer; background-color: rgba(67, 97, 238, 0.1);">
+                            <i class="fas fa-camera"></i> Upload New
+                        </label>
+                        <input type="file" id="profilePictureInput" accept="image/*" style="display: none;" onchange="previewProfilePicture(this)">
+                    </div>
+                </div>
+                <div id="profilePicturePreview" style="margin-top: 1rem; display: none;">
+                    <img id="previewImage" style="max-width: 150px; max-height: 150px; border-radius: 10px; display: none;">
+                </div>
+                
+                {% if user.profile.profile_picture %}
+                <div style="margin-top: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                    <input type="checkbox" id="removeProfilePicture" name="remove_profile_picture" style="width: 18px; height: 18px; cursor: pointer;">
+                    <label for="removeProfilePicture" style="font-size: 0.9rem; cursor: pointer;">
+                        Remove current profile picture
+                    </label>
+                </div>
+                {% endif %}
+            </div>
+            
+            <div style="margin-bottom: 1.5rem;">
+                <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">
+                    Bio
+                </label>
+                <textarea id="editBio" rows="4" style="width: 100%; padding: 0.8rem; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 1rem; resize: vertical; font-family: inherit;">{% if user.profile.bio %}{{ user.profile.bio }}{% endif %}</textarea>
+            </div>
+            
+            <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-top: 2rem;">
+                <button type="button" class="btn-cancel" onclick="closeEditProfileModal()">
+                    Cancel
+                </button>
+                <button type="submit" class="btn-save">
+                    Save Changes
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // ========== DUPLICATE POST PREVENTION SYSTEM ==========
+    const POST_COOLDOWN = 3000; // 3 seconds between posts
+    const SIMILARITY_THRESHOLD = 0.9; // 90% similarity threshold
+    const SIMILAR_CONTENT_COOLDOWN = 10000; // 10 seconds for similar content
+    
+    let isSubmitting = false;
+    let postSubmissionInProgress = false;
+    let lastSubmittedContent = '';
+    let lastSubmissionTime = 0;
+    let lastRequestId = '';
+    let cooldownInterval = null;
+    
+    // Store current user data with local storage caching
+    const currentUser = {
+        username: '{{ user.username }}',
+        profilePicture: localStorage.getItem('profile_picture') || null,
+        profilePictureTimestamp: localStorage.getItem('profile_picture_timestamp') || 0
+    };
+
+    // Initialize when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('Feed page loaded');
+        loadPosts();
+        setupPostForm();
+        loadWhoToFollow();
+        setupEditProfileModal();
+        startCooldownTimer();
+        
+        // Load profile picture with proper caching
+        loadUserProfilePicture();
+        
+        console.log('Form setup complete');
+    });
+
+    // Setup post form - FIXED VERSION
+    function setupPostForm() {
+        const form = document.getElementById('createPostForm');
+        if (!form) return;
+        
+        // Clean up any existing event listeners
+        form.removeEventListener('submit', handlePostSubmit);
+        
+        // Add submit handler with duplicate prevention
+        form.addEventListener('submit', handlePostSubmit);
+        
+        // Setup image upload handling
+        const imageInput = document.getElementById('postImage');
+        if (imageInput) {
+            imageInput.removeEventListener('change', handleImageUpload);
+            imageInput.addEventListener('change', handleImageUpload);
+        }
+        
+        // Setup textarea auto-resize
+        const postContent = document.getElementById('postContent');
+        if (postContent) {
+            postContent.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = (this.scrollHeight) + 'px';
+                hideCooldownWarning();
+            });
+        }
+        
+        // Photo upload button
+        const photoLabel = document.querySelector('label[for="postImage"]');
+        if (photoLabel) {
+            photoLabel.removeEventListener('click', handlePhotoLabelClick);
+            photoLabel.addEventListener('click', handlePhotoLabelClick);
+        }
+    }
+    
+    // Handle photo label click
+    function handlePhotoLabelClick(e) {
+        e.preventDefault();
+        document.getElementById('postImage').click();
+    }
+
+    // Handle post submission with duplicate prevention - FIXED VERSION
+    async function handlePostSubmit(e) {
+        console.log('Submit handler called at:', Date.now());
+        
+        e.preventDefault();
+        e.stopImmediatePropagation(); // Prevent multiple handlers
+        
+        const postContent = document.getElementById('postContent');
+        const content = postContent ? postContent.value.trim() : '';
+        
+        // Validate content
+        if (!content) {
+            showNotification('Please write something to post!', 'error');
+            return;
+        }
+        
+        // Check if already submitting
+        if (isSubmitting || postSubmissionInProgress) {
+            showNotification('Please wait while we process your previous post...', 'warning');
+            return;
+        }
+        
+        // Check cooldown
+        const now = Date.now();
+        const timeSinceLastPost = now - lastSubmissionTime;
+        
+        if (timeSinceLastPost < POST_COOLDOWN) {
+            showCooldownWarning(POST_COOLDOWN - timeSinceLastPost);
+            return;
+        }
+        
+        // Check for similar content
+        if (lastSubmittedContent && isSimilarContent(content, lastSubmittedContent)) {
+            const timeSinceSimilar = now - lastSubmissionTime;
+            if (timeSinceSimilar < SIMILAR_CONTENT_COOLDOWN) {
+                showNotification('Please wait before posting similar content.', 'warning');
+                return;
+            }
+        }
+        
+        isSubmitting = true;
+        postSubmissionInProgress = true;
+        lastSubmittedContent = content;
+        lastSubmissionTime = now;
+        
+        const submitBtn = document.getElementById('publishBtn');
+        const publishText = document.getElementById('publishText');
+        const originalBtnText = publishText ? publishText.innerHTML : 'Publish Post';
+        
+        try {
+            // Disable button and show loading state
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                if (publishText) {
+                    publishText.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Posting...';
+                }
+            }
+            
+            // Create form data
+            const formData = new FormData();
+            formData.append('csrfmiddlewaretoken', getCSRFToken());
+            formData.append('content', content);
+            
+            // Add images if any
+            const imageInput = document.getElementById('postImage');
+            if (imageInput && imageInput.files) {
+                for (let i = 0; i < imageInput.files.length; i++) {
+                    formData.append('images', imageInput.files[i]);
+                }
+            }
+            
+            // Generate unique request ID
+            const requestId = generateRequestId();
+            lastRequestId = requestId;
+            formData.append('request_id', requestId);
+            
+            // Submit to API
+            const response = await fetch('/api/posts/', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Request-ID': requestId
+                }
+            });
+            
+            const data = await response.json();
+            
+            if (response.ok) {
+                // Reset form completely on success
+                const form = document.getElementById('createPostForm');
+                if (form) {
+                    form.reset();
+                }
+                
+                // Manually clear textarea
+                if (postContent) {
+                    postContent.value = '';
+                    postContent.style.height = 'auto';
+                }
+                
+                // Clear image preview
+                const imagePreview = document.getElementById('imagePreview');
+                if (imagePreview) {
+                    imagePreview.innerHTML = '';
+                    imagePreview.style.display = 'none';
+                }
+                
+                // Clear file input
+                const postImageInput = document.getElementById('postImage');
+                if (postImageInput) {
+                    postImageInput.value = '';
+                }
+                
+                showNotification('Post published successfully!', 'success');
+                
+                // Start cooldown timer
+                startCooldownTimer();
+                
+                // Reload posts after short delay
+                setTimeout(() => {
+                    loadPosts();
+                }, 500);
+                
+            } else {
+                // Check if it's a duplicate error
+                if (response.status === 409 || data.error?.includes('duplicate')) {
+                    showNotification('This post has already been submitted.', 'error');
+                } else {
+                    const errorMsg = data.error || data.detail || 'Failed to create post';
+                    showNotification(errorMsg, 'error');
+                }
+            }
+            
+        } catch (error) {
+            console.error('Error creating post:', error);
+            showNotification('Network error. Please try again.', 'error');
+        } finally {
+            // Re-enable submission after cooldown
+            setTimeout(() => {
+                isSubmitting = false;
+                postSubmissionInProgress = false;
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    if (publishText) {
+                        publishText.innerHTML = originalBtnText;
+                    }
+                }
+            }, POST_COOLDOWN);
+        }
+        
+        return false;
+    }
+
+    // Helper function to check content similarity
+    function isSimilarContent(content1, content2) {
+        if (!content1 || !content2) return false;
+        
+        // Simple similarity check - compare normalized strings
+        const normalize = (str) => str.toLowerCase().replace(/\s+/g, ' ').trim();
+        const norm1 = normalize(content1);
+        const norm2 = normalize(content2);
+        
+        // If one is substring of another
+        if (norm1.includes(norm2) || norm2.includes(norm1)) {
+            return true;
+        }
+        
+        // Calculate Jaccard similarity of words
+        const words1 = new Set(norm1.split(' '));
+        const words2 = new Set(norm2.split(' '));
+        
+        const intersection = new Set([...words1].filter(x => words2.has(x)));
+        const union = new Set([...words1, ...words2]);
+        
+        const similarity = intersection.size / union.size;
+        return similarity > SIMILARITY_THRESHOLD;
+    }
+
+    // Generate unique request ID
+    function generateRequestId() {
+        return `post_${Date.now()}_${Math.random().toString(36).substr(2, 9)}_${currentUser.username}`;
+    }
+
+    // Cooldown timer functions
+    function startCooldownTimer() {
+        if (cooldownInterval) {
+            clearInterval(cooldownInterval);
+        }
+        
+        const nextPostTimeElement = document.getElementById('nextPostTime');
+        if (!nextPostTimeElement) return;
+        
+        let remainingTime = POST_COOLDOWN / 1000;
+        nextPostTimeElement.textContent = remainingTime;
+        
+        cooldownInterval = setInterval(() => {
+            remainingTime--;
+            if (remainingTime <= 0) {
+                clearInterval(cooldownInterval);
+                nextPostTimeElement.textContent = '0';
+                hideCooldownWarning();
+            } else {
+                nextPostTimeElement.textContent = remainingTime;
+            }
+        }, 1000);
+    }
+
+    function showCooldownWarning(remainingTime) {
+        const cooldownWarning = document.getElementById('cooldownWarning');
+        const cooldownMessage = document.getElementById('cooldownMessage');
+        
+        if (cooldownWarning && cooldownMessage) {
+            const seconds = Math.ceil(remainingTime / 1000);
+            cooldownMessage.textContent = `Please wait ${seconds} second${seconds > 1 ? 's' : ''} before posting again`;
+            cooldownWarning.style.display = 'flex';
+            
+            // Hide after cooldown
+            setTimeout(() => {
+                hideCooldownWarning();
+            }, remainingTime);
+        }
+        
+        showNotification(`Please wait ${Math.ceil(remainingTime/1000)} seconds before posting again`, 'warning');
+    }
+
+    function hideCooldownWarning() {
+        const cooldownWarning = document.getElementById('cooldownWarning');
+        if (cooldownWarning) {
+            cooldownWarning.style.display = 'none';
+        }
+    }
+
+    // Handle image upload
+    function handleImageUpload(e) {
+        const files = e.target.files;
+        const preview = document.getElementById('imagePreview');
+        
+        if (!preview) return;
+        
+        preview.innerHTML = '';
+        preview.style.display = 'flex';
+        preview.style.flexWrap = 'wrap';
+        preview.style.gap = '10px';
+        preview.style.marginTop = '15px';
+        
+        const maxImages = 4;
+        const imagesToShow = Array.from(files).slice(0, maxImages);
+        
+        imagesToShow.forEach((file, index) => {
+            if (!file.type.match('image.*')) {
+                showNotification(`File ${file.name} is not an image`, 'error');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const imgContainer = document.createElement('div');
+                imgContainer.style.position = 'relative';
+                imgContainer.style.display = 'inline-block';
+                
+                const img = document.createElement('img');
+                img.src = e.target.result;
+                img.style.width = '100px';
+                img.style.height = '100px';
+                img.style.objectFit = 'cover';
+                img.style.borderRadius = '8px';
+                img.style.border = '2px solid #4361ee';
+                
+                const removeBtn = document.createElement('button');
+                removeBtn.innerHTML = '×';
+                removeBtn.style.position = 'absolute';
+                removeBtn.style.top = '-8px';
+                removeBtn.style.right = '-8px';
+                removeBtn.style.background = '#ff4757';
+                removeBtn.style.color = 'white';
+                removeBtn.style.border = 'none';
+                removeBtn.style.borderRadius = '50%';
+                removeBtn.style.width = '24px';
+                removeBtn.style.height = '24px';
+                removeBtn.style.cursor = 'pointer';
+                removeBtn.style.fontWeight = 'bold';
+                removeBtn.style.fontSize = '14px';
+                removeBtn.style.display = 'flex';
+                removeBtn.style.alignItems = 'center';
+                removeBtn.style.justifyContent = 'center';
+                removeBtn.onclick = function() {
+                    imgContainer.remove();
+                    updateImageInput();
+                };
+                
+                imgContainer.appendChild(img);
+                imgContainer.appendChild(removeBtn);
+                preview.appendChild(imgContainer);
+            };
+            
+            reader.readAsDataURL(file);
+        });
+        
+        if (files.length > maxImages) {
+            showNotification(`Only ${maxImages} images can be uploaded at once`, 'warning');
+        }
+    }
+
+    // Update file input after removing images
+    function updateImageInput() {
+        const imageInput = document.getElementById('postImage');
+        if (imageInput) {
+            imageInput.value = '';
+            
+            const preview = document.getElementById('imagePreview');
+            if (preview && preview.children.length === 0) {
+                preview.style.display = 'none';
+            }
+        }
+    }
+
+    // ========== PROFILE PICTURE HANDLING ==========
+    
+    // FIXED: Load user's profile picture with caching
+    async function loadUserProfilePicture() {
+        console.log('Loading profile picture...');
+        
+        // First check if we have a valid cached picture
+        const cachedTimestamp = parseInt(currentUser.profilePictureTimestamp);
+        const currentTime = Date.now();
+        const cacheValidDuration = 5 * 60 * 1000; // 5 minutes cache
+        
+        if (currentUser.profilePicture && 
+            (currentTime - cachedTimestamp) < cacheValidDuration) {
+            console.log('Using cached profile picture');
+            updateProfilePicture(currentUser.profilePicture);
+            return;
+        }
+        
+        // If no valid cache, fetch from API
+        try {
+            console.log('Fetching fresh profile picture from API');
+            const response = await fetch('/api/get-profile-picture/');
+            
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+            
+            const data = await response.json();
+            console.log('Profile picture API response:', data);
+            
+            if (data && data.profile_picture) {
+                // Save to cache
+                currentUser.profilePicture = data.profile_picture;
+                currentUser.profilePictureTimestamp = Date.now();
+                
+                localStorage.setItem('profile_picture', data.profile_picture);
+                localStorage.setItem('profile_picture_timestamp', currentUser.profilePictureTimestamp);
+                
+                updateProfilePicture(data.profile_picture);
+            } else {
+                console.log('No profile picture found, using default');
+                setDefaultProfilePicture();
+            }
+        } catch (error) {
+            console.error('Error loading profile picture:', error);
+            setDefaultProfilePicture();
+        }
+    }
+
+    // FIXED: Update profile picture on all avatars
+    function updateProfilePicture(profilePictureUrl) {
+        console.log('Updating profile picture with URL:', profilePictureUrl);
+        
+        // Ensure URL is absolute
+        if (profilePictureUrl && !profilePictureUrl.startsWith('http') && !profilePictureUrl.startsWith('/')) {
+            profilePictureUrl = '/' + profilePictureUrl;
+        }
+        
+        // Update all avatar elements
+        const avatars = [
+            document.getElementById('userProfileAvatar'),
+            document.getElementById('userMiniAvatar'),
+            document.getElementById('modalProfileAvatar')
+        ];
+        
+        avatars.forEach(avatar => {
+            if (avatar) {
+                // Clear any existing content
+                avatar.innerHTML = '';
+                
+                // Set background image
+                avatar.style.backgroundImage = `url('${profilePictureUrl}')`;
+                avatar.style.backgroundSize = 'cover';
+                avatar.style.backgroundPosition = 'center';
+                avatar.style.backgroundRepeat = 'no-repeat';
+                
+                // Clear gradient/text fallback
+                avatar.style.background = '';
+                avatar.style.color = 'transparent';
+            }
+        });
+        
+        // Update cache
+        currentUser.profilePicture = profilePictureUrl;
+        currentUser.profilePictureTimestamp = Date.now();
+        
+        localStorage.setItem('profile_picture', profilePictureUrl);
+        localStorage.setItem('profile_picture_timestamp', currentUser.profilePictureTimestamp);
+    }
+
+    // FIXED: Set default profile picture (avatar with initial)
+    function setDefaultProfilePicture() {
+        const usernameInitial = currentUser.username.charAt(0).toUpperCase();
+        const hash = currentUser.username.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+        const hue = hash % 360;
+        const gradient = `linear-gradient(135deg, hsl(${hue}, 70%, 60%), hsl(${(hue + 30) % 360}, 70%, 50%))`;
+        
+        const avatars = [
+            document.getElementById('userProfileAvatar'),
+            document.getElementById('userMiniAvatar'),
+            document.getElementById('modalProfileAvatar')
+        ];
+        
+        avatars.forEach(avatar => {
+            if (avatar) {
+                avatar.style.backgroundImage = 'none';
+                avatar.style.background = gradient;
+                avatar.textContent = usernameInitial;
+                avatar.style.color = 'white';
+                avatar.style.display = 'flex';
+                avatar.style.alignItems = 'center';
+                avatar.style.justifyContent = 'center';
+                avatar.style.fontSize = avatar.id === 'userProfileAvatar' ? '2.5rem' : '1.2rem';
+            }
+        });
+        
+        // Clear cache
+        currentUser.profilePicture = null;
+        localStorage.removeItem('profile_picture');
+    }
+
+    // ========== EDIT PROFILE MODAL ==========
+    function setupEditProfileModal() {
+        const modal = document.getElementById('editProfileModal');
+        const form = document.getElementById('editProfileForm');
+        
+        if (!modal || !form) return;
+        
+        // Clean up existing listeners
+        modal.removeEventListener('click', handleModalClick);
+        form.removeEventListener('submit', handleProfileSubmit);
+        
+        // Close modal when clicking outside
+        modal.addEventListener('click', handleModalClick);
+        
+        // Handle form submission
+        form.addEventListener('submit', handleProfileSubmit);
+    }
+    
+    function handleModalClick(e) {
+        if (e.target === document.getElementById('editProfileModal')) {
+            closeEditProfileModal();
+        }
+    }
+    
+    // FIXED: Edit profile form submit handler
+    async function handleProfileSubmit(e) {
+        e.preventDefault();
+        
+        const bio = document.getElementById('editBio').value;
+        const profilePicture = document.getElementById('profilePictureInput').files[0];
+        const removePicture = document.getElementById('removeProfilePicture')?.checked || false;
+        
+        const formData = new FormData();
+        formData.append('bio', bio);
+        
+        if (removePicture) {
+            formData.append('remove_profile_picture', 'true');
+        } else if (profilePicture) {
+            formData.append('profile_picture', profilePicture);
+        }
+        
+        formData.append('csrfmiddlewaretoken', getCSRFToken());
+        
+        try {
+            const response = await fetch('/api/edit-profile/', {
+                method: 'POST',
+                body: formData
+            });
+            
+            const data = await response.json();
+            console.log('Edit profile response:', data);
+            
+            if (response.ok && data.success) {
+                // Update bio
+                const userBio = document.getElementById('userBio');
+                if (userBio) {
+                    userBio.textContent = data.profile.bio || 'Welcome to SocialApp! 🌟';
+                }
+                
+                // Handle profile picture update
+                if (removePicture) {
+                    setDefaultProfilePicture();
+                    showNotification('Profile picture removed', 'success');
+                } else if (data.profile.profile_picture) {
+                    // FIX: Clear cache and force reload
+                    localStorage.removeItem('profile_picture');
+                    localStorage.removeItem('profile_picture_timestamp');
+                    
+                    // Update with new picture
+                    updateProfilePicture(data.profile.profile_picture);
+                    showNotification('Profile updated successfully!', 'success');
+                } else if (profilePicture) {
+                    // If we uploaded a new picture, reload from server
+                    setTimeout(() => {
+                        loadUserProfilePicture();
+                    }, 500);
+                    showNotification('Profile updated successfully!', 'success');
+                } else {
+                    showNotification('Profile updated successfully!', 'success');
+                }
+                
+                closeEditProfileModal();
+                
+                // Reload the page after a delay to ensure everything is synced
+                setTimeout(() => {
+                    location.reload();
+                }, 1000);
+                
+            } else {
+                showNotification(data.error || 'Failed to update profile', 'error');
+            }
+        } catch (error) {
+            console.error('Error updating profile:', error);
+            showNotification('Failed to update profile', 'error');
+        }
+    }
+
+    // Edit Profile Modal Functions
+    function openEditProfileModal() {
+        const modal = document.getElementById('editProfileModal');
+        if (!modal) return;
+        
+        modal.style.display = 'flex';
+        document.body.classList.add('modal-open');
+        
+        // Reset form fields
+        const editBio = document.getElementById('editBio');
+        if (editBio) {
+            editBio.value = `{% if user.profile.bio %}{{ user.profile.bio }}{% endif %}`;
+        }
+        
+        // Reset preview
+        const preview = document.getElementById('previewImage');
+        if (preview) {
+            preview.style.display = 'none';
+            preview.src = '';
+        }
+        
+        // Reset remove checkbox
+        const removeCheckbox = document.getElementById('removeProfilePicture');
+        if (removeCheckbox) {
+            removeCheckbox.checked = false;
+        }
+        
+        // Reset file input
+        const profilePictureInput = document.getElementById('profilePictureInput');
+        if (profilePictureInput) {
+            profilePictureInput.value = '';
+        }
+        
+        // Update modal avatar
+        updateModalProfileAvatar();
+    }
+
+    function closeEditProfileModal() {
+        const modal = document.getElementById('editProfileModal');
+        if (!modal) return;
+        
+        modal.style.display = 'none';
+        document.body.classList.remove('modal-open');
+    }
+
+    // FIXED: Preview profile picture in modal
+    function previewProfilePicture(input) {
+        const preview = document.getElementById('previewImage');
+        const previewContainer = document.getElementById('profilePicturePreview');
+        
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+                previewContainer.style.display = 'block';
+                
+                // Update modal avatar preview
+                const modalAvatar = document.getElementById('modalProfileAvatar');
+                if (modalAvatar) {
+                    modalAvatar.style.backgroundImage = `url(${e.target.result})`;
+                    modalAvatar.style.backgroundSize = 'cover';
+                    modalAvatar.style.backgroundPosition = 'center';
+                    modalAvatar.textContent = '';
+                    modalAvatar.style.color = 'transparent';
+                }
+            }
+            
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    // FIXED: Update modal profile avatar when opening
+    function updateModalProfileAvatar() {
+        const modalAvatar = document.getElementById('modalProfileAvatar');
+        if (!modalAvatar) return;
+        
+        // If we have a cached profile picture, use it
+        if (currentUser.profilePicture) {
+            modalAvatar.style.backgroundImage = `url('${currentUser.profilePicture}')`;
+            modalAvatar.style.backgroundSize = 'cover';
+            modalAvatar.style.backgroundPosition = 'center';
+            modalAvatar.textContent = '';
+            modalAvatar.style.color = 'transparent';
+        } else {
+            // Otherwise use default avatar
+            const usernameInitial = currentUser.username.charAt(0).toUpperCase();
+            const hash = currentUser.username.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+            const hue = hash % 360;
+            modalAvatar.style.backgroundImage = 'none';
+            modalAvatar.style.background = `linear-gradient(135deg, hsl(${hue}, 70%, 60%), hsl(${(hue + 30) % 360}, 70%, 50%))`;
+            modalAvatar.textContent = usernameInitial;
+            modalAvatar.style.color = 'white';
+            modalAvatar.style.display = 'flex';
+            modalAvatar.style.alignItems = 'center';
+            modalAvatar.style.justifyContent = 'center';
+        }
+    }
+
+    // ========== WHO TO FOLLOW ==========
+    async function loadWhoToFollow() {
+        try {
+            const response = await fetch('/api/users/?limit=10');
+            const data = await response.json();
+            
+            const whoToFollowList = document.getElementById('whoToFollowList');
+            if (!whoToFollowList) return;
+            
+            whoToFollowList.innerHTML = '';
+            
+            // Filter out current user and limit to 5
+            const usersToShow = (data.results || []).filter(user => 
+                user.username !== currentUser.username
+            ).slice(0, 5);
+            
+            if (usersToShow.length === 0) {
+                whoToFollowList.innerHTML = '<p style="text-align: center; color: var(--gray); padding: 2rem;">No users to follow yet.</p>';
+                return;
+            }
+            
+            usersToShow.forEach(user => {
+                const hash = user.username.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+                const hue = hash % 360;
+                
+                const userItem = document.createElement('a');
+                userItem.href = `/profile/${user.username}/`;
+                userItem.className = 'real-user-item';
+                userItem.style.textDecoration = 'none';
+                userItem.style.color = 'inherit';
+                
+                userItem.innerHTML = `
+                    <div class="real-user-avatar" style="background: linear-gradient(135deg, hsl(${hue}, 70%, 60%), hsl(${(hue + 30) % 360}, 70%, 50%));">
+                        ${user.username.charAt(0).toUpperCase()}
+                    </div>
+                    <div class="real-user-info">
+                        <h4>${user.username}</h4>
+                        <p>@${user.username}</p>
+                    </div>
+                    <button class="btn-follow" onclick="event.stopPropagation(); followUser('${user.username}', this)">
+                        Follow
+                    </button>
+                `;
+                
+                whoToFollowList.appendChild(userItem);
+            });
+            
+        } catch (error) {
+            console.error('Error loading users to follow:', error);
+            const whoToFollowList = document.getElementById('whoToFollowList');
+            if (whoToFollowList) {
+                whoToFollowList.innerHTML = '<p style="text-align: center; color: var(--gray); padding: 2rem;">Could not load users.</p>';
+            }
+        }
+    }
+
+    // Follow user function
+    async function followUser(username, button) {
+        try {
+            const response = await fetch(`/api/follow/${username}/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCSRFToken()
+                }
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                if (data.following) {
+                    button.textContent = 'Following';
+                    button.classList.add('following');
+                } else {
+                    button.textContent = 'Follow';
+                    button.classList.remove('following');
+                }
+                showNotification(data.message || 'Follow status updated', 'success');
+            } else {
+                showNotification(data.error || 'Failed to follow user', 'error');
+            }
+        } catch (error) {
+            console.error('Error following user:', error);
+            showNotification('Failed to follow user', 'error');
+        }
+    }
+
+    // ========== POST LOADING ==========
+    async function loadPosts() {
+        try {
+            const response = await fetch('/api/posts/feed/');
+            const data = await response.json();
+            
+            const postsFeed = document.getElementById('postsFeed');
+            if (!postsFeed) return;
+            
+            postsFeed.innerHTML = '';
+            
+            if (data.results && data.results.length > 0) {
+                data.results.forEach(post => {
+                    const postElement = createPostElement(post);
+                    if (postElement) {
+                        postsFeed.appendChild(postElement);
+                    }
+                });
+            } else {
+                postsFeed.innerHTML = `
+                    <div class="loading-posts">
+                        <i class="fas fa-newspaper" style="font-size: 3rem; color: var(--gray); margin-bottom: 1rem;"></i>
+                        <h3>No posts yet</h3>
+                        <p style="color: var(--gray);">Be the first to post something!</p>
+                    </div>
+                `;
+            }
+        } catch (error) {
+            console.error('Error loading posts:', error);
+            const postsFeed = document.getElementById('postsFeed');
+            if (postsFeed) {
+                postsFeed.innerHTML = `
+                    <div class="loading-posts">
+                        <i class="fas fa-exclamation-triangle" style="font-size: 3rem; color: var(--accent); margin-bottom: 1rem;"></i>
+                        <h3>Error loading posts</h3>
+                        <p style="color: var(--gray);">Please try again later.</p>
+                    </div>
+                `;
+            }
+        }
+    }
+
+    function createPostElement(post) {
+        const div = document.createElement('div');
+        div.className = 'post-card';
+        
+        const username = post.user?.username || 'Unknown User';
+        const content = post.content || '';
+        const createdAt = new Date(post.created_at).toLocaleString();
+        const postId = post.id || Date.now();
+        const likesCount = post.likes_count || 0;
+        const commentsCount = post.comments_count || 0;
+        const isLiked = post.is_liked || false;
+        
+        // Generate avatar gradient
+        const hash = username.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+        const hue = hash % 360;
+        const avatarGradient = `linear-gradient(135deg, hsl(${hue}, 70%, 60%), hsl(${(hue + 30) % 360}, 70%, 50%))`;
+        
+        div.innerHTML = `
+            <div class="post-header">
+                <div class="post-user-info">
+                    <div class="post-avatar" style="background: ${avatarGradient};">${username.charAt(0).toUpperCase()}</div>
+                    <div class="post-user-details">
+                        <h4>${username}</h4>
+                        <p>${createdAt}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="post-content">
+                <p>${content}</p>
+            </div>
+            <div class="post-actions">
+                <button class="post-action-btn" onclick="likePost(${postId}, this)" data-liked="${isLiked}">
+                    <i class="fas fa-heart" style="color: ${isLiked ? '#ff4757' : 'var(--gray)'}"></i>
+                    <span>${likesCount}</span>
+                </button>
+                <button class="post-action-btn" onclick="commentPost(${postId})">
+                    <i class="fas fa-comment"></i>
+                    <span>${commentsCount}</span>
+                </button>
+                <button class="post-action-btn" onclick="sharePost(${postId})">
+                    <i class="fas fa-share"></i>
+                    <span>Share</span>
+                </button>
+            </div>
+        `;
+        
+        return div;
+    }
+
+    // Post interaction functions
+    async function likePost(postId, button) {
+        try {
+            const response = await fetch(`/api/posts/${postId}/like/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCSRFToken()
+                }
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                const heartIcon = button.querySelector('i');
+                const countSpan = button.querySelector('span');
+                
+                if (data.liked) {
+                    heartIcon.style.color = '#ff4757';
+                    countSpan.textContent = parseInt(countSpan.textContent) + 1;
+                } else {
+                    heartIcon.style.color = 'var(--gray)';
+                    countSpan.textContent = parseInt(countSpan.textContent) - 1;
+                }
+                
+                button.setAttribute('data-liked', data.liked);
+            }
+        } catch (error) {
+            console.error('Error liking post:', error);
+            showNotification('Failed to like post', 'error');
+        }
+    }
+
+    function commentPost(postId) {
+        showNotification('Comment functionality coming soon!', 'info');
+    }
+
+    function sharePost(postId) {
+        if (navigator.share) {
+            navigator.share({
+                title: 'Check out this post on SocialApp!',
+                text: 'I found this interesting post on SocialApp.',
+                url: window.location.href
+            });
+        } else {
+            showNotification('Link copied to clipboard!', 'success');
+            navigator.clipboard.writeText(window.location.href);
+        }
+    }
+
+    // ========== HELPER FUNCTIONS ==========
+    function showNotification(message, type = 'info') {
+        // Remove existing notifications
+        const existingNotifications = document.querySelectorAll('.notification');
+        existingNotifications.forEach(notification => {
+            if (notification.parentElement) {
+                notification.remove();
+            }
+        });
+        
+        const notification = document.createElement('div');
+        notification.className = `notification notification-${type}`;
+        notification.innerHTML = `
+            <i class="fas fa-${type === 'success' ? 'check-circle' : 
+                              type === 'error' ? 'exclamation-circle' : 
+                              type === 'warning' ? 'exclamation-triangle' : 'info-circle'}"></i>
+            <span>${message}</span>
+            <button class="notification-close" onclick="this.parentElement.remove()">
+                <i class="fas fa-times"></i>
+            </button>
+        `;
+        
+        document.body.appendChild(notification);
+        
+        // Auto remove after 5 seconds
+        setTimeout(() => {
+            if (notification.parentElement) {
+                notification.remove();
+            }
+        }, 5000);
+    }
+
+    function getCSRFToken() {
+        const token = document.querySelector('[name=csrfmiddlewaretoken]');
+        return token ? token.value : '';
+    }
+
+    function viewProfile(username) {
+        window.location.href = `/profile/${username}/`;
+    }
+
+    function joinEvent(eventId) {
+        showNotification(`Joining event: ${eventId}`, 'success');
+    }
+
+    function tagFriends() {
+        showNotification('Tag friends functionality coming soon!', 'info');
+    }
+
+    function addStory() {
+        showNotification('Add story functionality coming soon!', 'info');
+    }
+
+    function showEmojiPicker() {
+        showNotification('Emoji picker coming soon!', 'info');
+    }
+</script>
+{% endblock %}

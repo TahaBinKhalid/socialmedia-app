@@ -1,0 +1,40 @@
+<!-- This can be added to your base.html or profile.html -->
+<div id="editProfileModal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Edit Profile</h3>
+            <button class="close-btn" onclick="closeModal()">&times;</button>
+        </div>
+    
+        <div class="modal-body">
+            <form id="editProfileForm" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label for="editBio">Bio</label>
+                    <textarea id="editBio" name="bio" rows="4" placeholder="Tell people about yourself..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="profilePicture">Profile Picture</label>
+                    <div class="file-upload-container">
+                        <div class="current-picture">
+                            <img id="currentProfilePic" src="" alt="Current Profile Picture">
+                        </div>
+                        <label for="profilePicture" class="file-upload-btn">
+                            <i class="fas fa-camera"></i> Change Picture
+                        </label>
+                        <input type="file" id="profilePicture" name="profile_picture" accept="image/*" style="display: none;">
+                        <span id="pictureFileName">No file chosen</span>
+                    </div>
+                    <div id="picturePreview" class="image-preview"></div>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn-cancel" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn-save">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

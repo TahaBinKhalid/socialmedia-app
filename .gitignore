@@ -1,0 +1,20 @@
+# Local Database
+db.sqlite3
+
+# Virtual Environment
+venv/
+ENV/
+
+# Python compiled files
+__pycache__/
+*.pyc
+
+# Media and Static (User uploads and gathered CSS/JS)
+media/
+static/
+
+# Environment secrets
+.env
+
+# OS specific files
+.DS_Store

@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="create-post-container">
+    <div class="create-post-card">
+        <h2>Create New Post</h2>
+        <form id="createPostForm" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="postContent">What's on your mind?</label>
+                <textarea id="postContent" name="content" placeholder="Share your thoughts..." rows="4" required></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="postImage">Add Image (Optional)</label>
+                <div class="file-upload-container">
+                    <label for="postImage" class="file-upload-btn">
+                        <i class="fas fa-image"></i> Choose Image
+                    </label>
+                    <input type="file" id="postImage" name="image" accept="image/*" style="display: none;">
+                    <span id="fileName">No file chosen</span>
+                </div>
+                <div id="imagePreview" class="image-preview"></div>
+            </div>
+            
+            <div class="form-actions">
+                <button type="button" class="btn-cancel" onclick="window.history.back()">Cancel</button>
+                <button type="submit" class="btn-post">Post</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // File input preview
+        const fileInput = document.getElementById('postImage');
+        const fileName = document.getElementById('fileName');
+        const imagePreview = document.getElementById('imagePreview');
+        
+        fileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                fileName.textContent = file.name;
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    imagePreview.innerHTML = `<img src="${e.target.result}" alt="Preview">`;
+                };
+                reader.readAsDataURL(file);
+            } else {
+                fileName.textContent = 'No file chosen';
+                imagePreview.innerHTML = '';
+            }
+        });
+        
+        // Form submission
+        const form = document.getElementById('createPostForm');
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const content = document.getElementById('postContent').value;
+            const imageFile = document.getElementById('postImage').files[0];
+            
+            if (!content.trim()) {
+                alert('Please enter some content for your post.');
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('content', content);
+            if (imageFile) {
+                formData.append('image', imageFile);
+            }
+            
+            try {
+                const response = await fetch('/api/posts/', {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-CSRFToken': '{{ csrf_token }}'
+                    }
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    alert('Post created successfully!');
+                    window.location.href = "{% url 'feed' %}";
+                } else {
+                    const error = await response.json();
+                    alert('Error creating post: ' + (error.detail || 'Unknown error'));
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error creating post. Please try again.');
+            }
+        });
+    });
+</script>
+{% endblock %}

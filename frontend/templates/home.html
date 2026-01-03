@@ -1,0 +1,525 @@
+{% extends 'base.html' %}
+
+{% block title %}SocialApp - Connect & Share{% endblock %}
+
+{% block content %}
+<style>
+    /* Home page specific styles */
+    .home-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem 1rem;
+    }
+    
+    .hero-section {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        padding: 4rem 2rem;
+        background: linear-gradient(135deg, #4361ee 0%, #f72585 100%);
+        border-radius: 24px;
+        color: white;
+        margin-bottom: 4rem;
+        box-shadow: 0 20px 60px rgba(67, 97, 238, 0.3);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .hero-section::before {
+        content: "";
+        position: absolute;
+        width: 300px;
+        height: 300px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.1);
+        top: -100px;
+        right: -100px;
+    }
+    
+    .hero-section::after {
+        content: "";
+        position: absolute;
+        width: 200px;
+        height: 200px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.08);
+        bottom: -80px;
+        left: -80px;
+    }
+    
+    .hero-title {
+        font-size: 3.5rem;
+        font-weight: 800;
+        margin-bottom: 1rem;
+        font-family: 'Poppins', sans-serif;
+        line-height: 1.2;
+        z-index: 2;
+        position: relative;
+    }
+    
+    .hero-subtitle {
+        font-size: 1.3rem;
+        margin-bottom: 2.5rem;
+        opacity: 0.9;
+        max-width: 600px;
+        z-index: 2;
+        position: relative;
+    }
+    
+    /* Feature cards */
+    .features-section {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 2rem;
+        margin-bottom: 4rem;
+    }
+    
+    .feature-card {
+        background: white;
+        border-radius: 20px;
+        padding: 2rem;
+        text-align: center;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        transition: transform 0.4s ease, box-shadow 0.4s ease;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .feature-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
+    }
+    
+    .feature-icon {
+        font-size: 3rem;
+        margin-bottom: 1.5rem;
+        width: 80px;
+        height: 80px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        margin: 0 auto 1.5rem;
+    }
+    
+    .feature-1 .feature-icon {
+        background: linear-gradient(135deg, #4cc9f0, #4361ee);
+        color: white;
+    }
+    
+    .feature-2 .feature-icon {
+        background: linear-gradient(135deg, #f72585, #b5179e);
+        color: white;
+    }
+    
+    .feature-3 .feature-icon {
+        background: linear-gradient(135deg, #ff9e00, #ff5400);
+        color: white;
+    }
+    
+    .feature-card h3 {
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+        color: #333;
+    }
+    
+    .feature-card p {
+        color: #666;
+        line-height: 1.6;
+    }
+    
+    /* Auth buttons section */
+    .auth-section {
+        background: white;
+        border-radius: 24px;
+        padding: 3rem;
+        text-align: center;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.08);
+        margin-bottom: 3rem;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+    }
+    
+    .auth-title {
+        font-size: 2.2rem;
+        margin-bottom: 1rem;
+        color: #333;
+        font-weight: 700;
+    }
+    
+    .auth-subtitle {
+        font-size: 1.2rem;
+        color: #666;
+        margin-bottom: 2.5rem;
+        max-width: 600px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+    
+    .auth-buttons {
+        display: flex;
+        justify-content: center;
+        gap: 1.5rem;
+        flex-wrap: wrap;
+    }
+    
+    .auth-btn {
+        padding: 1rem 2.5rem;
+        font-size: 1.1rem;
+        font-weight: 600;
+        border-radius: 50px;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.7rem;
+        transition: all 0.3s ease;
+        min-width: 180px;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+    }
+    
+    .btn-primary {
+        background: linear-gradient(to right, #4361ee, #3a0ca3);
+        color: white;
+        border: none;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 25px rgba(67, 97, 238, 0.3);
+    }
+    
+    .btn-secondary {
+        background: linear-gradient(to right, #f72585, #b5179e);
+        color: white;
+        border: none;
+    }
+    
+    .btn-secondary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 25px rgba(247, 37, 133, 0.3);
+    }
+    
+    /* Testimonials */
+    .testimonials-section {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border-radius: 24px;
+        padding: 3rem;
+        margin-bottom: 3rem;
+    }
+    
+    .testimonials-title {
+        text-align: center;
+        font-size: 2rem;
+        margin-bottom: 2.5rem;
+        color: #333;
+        font-weight: 700;
+    }
+    
+    .testimonials-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+    }
+    
+    .testimonial-card {
+        background: white;
+        border-radius: 16px;
+        padding: 2rem;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+        position: relative;
+    }
+    
+    .testimonial-card::before {
+        content: "❝";
+        font-size: 3rem;
+        color: #4361ee;
+        opacity: 0.2;
+        position: absolute;
+        top: 10px;
+        left: 15px;
+    }
+    
+    .testimonial-text {
+        font-style: italic;
+        margin-bottom: 1.5rem;
+        color: #555;
+        line-height: 1.7;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .testimonial-author {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+    
+    .author-avatar {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #4361ee, #4cc9f0);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+    }
+    
+    .author-info h4 {
+        margin: 0;
+        color: #333;
+    }
+    
+    .author-info p {
+        margin: 0;
+        color: #888;
+        font-size: 0.9rem;
+    }
+    
+    /* Floating elements for visual interest */
+    .floating-element {
+        position: absolute;
+        border-radius: 50%;
+        opacity: 0.1;
+        z-index: 1;
+    }
+    
+    .floating-1 {
+        width: 100px;
+        height: 100px;
+        background: #4cc9f0;
+        top: 20%;
+        left: 5%;
+    }
+    
+    .floating-2 {
+        width: 150px;
+        height: 150px;
+        background: #f72585;
+        bottom: 10%;
+        right: 8%;
+    }
+    
+    /* Animation */
+    @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-15px); }
+    }
+    
+    .hero-title, .feature-card, .auth-btn {
+        animation: float 6s ease-in-out infinite;
+    }
+    
+    .feature-card {
+        animation-delay: 0.2s;
+    }
+    
+    .auth-btn {
+        animation-delay: 0.4s;
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .hero-title {
+            font-size: 2.5rem;
+        }
+        
+        .hero-subtitle {
+            font-size: 1.1rem;
+        }
+        
+        .auth-buttons {
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .auth-btn {
+            width: 100%;
+            max-width: 300px;
+        }
+        
+        .auth-section {
+            padding: 2rem 1.5rem;
+        }
+        
+        .feature-card {
+            padding: 1.5rem;
+        }
+    }
+    
+    @media (max-width: 480px) {
+        .hero-title {
+            font-size: 2rem;
+        }
+        
+        .hero-section {
+            padding: 3rem 1.5rem;
+        }
+        
+        .auth-title {
+            font-size: 1.8rem;
+        }
+    }
+</style>
+
+<div class="home-container">
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="floating-element floating-1"></div>
+        <div class="floating-element floating-2"></div>
+        
+        <h1 class="hero-title">Welcome to SocialApp</h1>
+        <p class="hero-subtitle">Connect with friends, share your moments, and discover amazing content in a vibrant community built for fun and excitement!</p>
+        
+        <div class="auth-buttons">
+            <a href="{% url 'login' %}" class="auth-btn btn-primary">
+                <i class="fas fa-sign-in-alt"></i> Login Now
+            </a>
+            <a href="{% url 'register' %}" class="auth-btn btn-secondary">
+                <i class="fas fa-user-plus"></i> Join Free
+            </a>
+        </div>
+    </section>
+    
+    <!-- Features Section -->
+    <section class="features-section">
+        <div class="feature-card feature-1">
+            <div class="feature-icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <h3>Connect with Friends</h3>
+            <p>Find and connect with friends, old and new. Follow interesting people and grow your network in our vibrant community.</p>
+        </div>
+        
+        <div class="feature-card feature-2">
+            <div class="feature-icon">
+                <i class="fas fa-share-alt"></i>
+            </div>
+            <h3>Share Your Moments</h3>
+            <p>Post photos, videos, and stories. Share your life's exciting moments with friends and followers in real-time.</p>
+        </div>
+        
+        <div class="feature-card feature-3">
+            <div class="feature-icon">
+                <i class="fas fa-heart"></i>
+            </div>
+            <h3>Discover & Engage</h3>
+            <p>Explore trending content, like, comment, and be part of conversations. Never miss what's happening around you.</p>
+        </div>
+    </section>
+    
+    <!-- Auth Section -->
+    <section class="auth-section">
+        <h2 class="auth-title">Join Our Growing Community</h2>
+        <p class="auth-subtitle">Millions of people are already sharing their stories and connecting with friends. Don't miss out on the fun!</p>
+        
+        <div class="auth-buttons">
+            <a href="{% url 'login' %}" class="auth-btn btn-primary">
+                <i class="fas fa-sign-in-alt"></i> Login to Your Account
+            </a>
+            <a href="{% url 'register' %}" class="auth-btn btn-secondary">
+                <i class="fas fa-user-plus"></i> Create New Account
+            </a>
+        </div>
+    </section>
+    
+    <!-- Testimonials Section -->
+    <section class="testimonials-section">
+        <h2 class="testimonials-title">What Our Users Say</h2>
+        
+        <div class="testimonials-grid">
+            <div class="testimonial-card">
+                <p class="testimonial-text">"SocialApp completely changed how I connect with friends. The interface is beautiful and so much fun to use!"</p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">JS</div>
+                    <div class="author-info">
+                        <h4>Jamie Smith</h4>
+                        <p>Digital Creator</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="testimonial-card">
+                <p class="testimonial-text">"I've tried many social apps, but SocialApp's colorful design and easy-to-use features make it my favorite."</p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">MR</div>
+                    <div class="author-info">
+                        <h4>Maria Rodriguez</h4>
+                        <p>Photography Enthusiast</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="testimonial-card">
+                <p class="testimonial-text">"The community here is amazing! I've made so many new friends who share my interests. Highly recommend!"</p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">TK</div>
+                    <div class="author-info">
+                        <h4>Taylor Kim</h4>
+                        <p>Travel Blogger</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+    // Add interactive hover effects
+    document.addEventListener('DOMContentLoaded', function() {
+        // Add ripple effect to buttons
+        const buttons = document.querySelectorAll('.auth-btn');
+        buttons.forEach(button => {
+            button.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-5px)';
+            });
+            
+            button.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+            });
+        });
+        
+        // Add parallax effect to floating elements
+        window.addEventListener('scroll', function() {
+            const scrolled = window.pageYOffset;
+            const floating1 = document.querySelector('.floating-1');
+            const floating2 = document.querySelector('.floating-2');
+            
+            if (floating1) {
+                floating1.style.transform = `translateY(${scrolled * 0.05}px)`;
+            }
+            
+            if (floating2) {
+                floating2.style.transform = `translateY(${scrolled * 0.03}px)`;
+            }
+        });
+        
+        // Animate feature cards on scroll
+        const observerOptions = {
+            threshold: 0.2,
+            rootMargin: '0px 0px -50px 0px'
+        };
+        
+        const observer = new IntersectionObserver(function(entries) {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+        
+        // Apply to feature cards
+        const featureCards = document.querySelectorAll('.feature-card');
+        featureCards.forEach(card => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(30px)';
+            card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            observer.observe(card);
+        });
+    });
+</script>
+{% endblock %}

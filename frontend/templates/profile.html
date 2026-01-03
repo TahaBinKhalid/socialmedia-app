@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="profile-container">
+    <!-- Profile Header -->
+    <div class="profile-header">
+        <div class="profile-info">
+            <img src="{{ profile.profile_picture.url }}" alt="Profile Picture" class="profile-pic-large">
+            <div class="profile-details">
+                <h2>{{ profile.user.username }}</h2>
+                <p class="bio">{{ profile.bio }}</p>
+                <div class="profile-stats">
+                    <span><strong>{{ post_count }}</strong> Posts</span>
+                    <span><strong class="follower-count">{{ profile.followers.count }}</strong> Followers</span>
+                    <span><strong>{{ profile.user.following.count }}</strong> Following</span>
+                </div>
+                
+                {% if user.username != profile.user.username %}
+                    <button class="btn-follow {% if is_following %}following{% endif %}" 
+                            onclick="followUser('{{ profile.user.username }}')">
+                        {% if is_following %}Unfollow{% else %}Follow{% endif %}
+                    </button>
+                {% else %}
+                   {% if user.username == profile.user.username %}
+    <button class="btn-edit" onclick="openEditProfile()">
+        <i class="fas fa-edit"></i> Edit Profile
+    </button>
+    
+    <!-- Add the modal HTML (or include it) -->
+    {% include 'edit_profile_modal.html' %}
+{% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Posts -->
+    <div class="profile-posts">
+        <h3>Posts by {{ profile_user.username }}</h3>  <!-- Make it clear whose posts -->
+        <div class="posts-grid">
+            {% for post in posts %}
+                <div class="post-grid-item">
+                    {% if post.image %}
+                        <img src="{{ post.image.url }}" alt="Post by {{ post.user.username }}">
+                    {% else %}
+                        <div class="text-post">
+                            <p>{{ post.content|truncatechars:100 }}</p>
+                            <small>By: {{ post.user.username }}</small>  <!-- Show who posted -->
+                        </div>
+                    {% endif %}
+                </div>
+            {% empty %}
+                <p class="no-posts">No posts yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<script>
+async function editProfile() {
+    const currentBio = '{{ profile.bio|escapejs }}';
+    const newBio = prompt('Enter new bio:', currentBio);
+    
+    if (newBio !== null && newBio !== currentBio) {
+        try {
+            const requestData = {
+                bio: newBio
+            };
+            
+            const response = await fetch('/api/edit-profile/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify(requestData)  
+            });
+            
+            const responseData = await response.json();
+            
+            if (responseData.success) {
+                window.location.reload();
+            } else {
+                alert('Error: ' + (responseData.error || 'Failed to update profile'));
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Failed to update profile. Please try again.');
+        }
+    }
+}
+</script>
+{% endblock %}
