@@ -4,7 +4,7 @@ from pathlib import Path
 # BASE_DIR should point to 'backend' folder
 BASE_DIR = Path(__file__).resolve().parent.parent  # Points to socialmedia-app/backend
 
-SECRET_KEY = 'django-insecure-your-secret-key-change-this-in-production'
+SECRET_KEY = ''
 
 DEBUG = True
 
