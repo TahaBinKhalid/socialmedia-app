@@ -34,7 +34,7 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        // File input preview
+
         const fileInput = document.getElementById('postImage');
         const fileName = document.getElementById('fileName');
         const imagePreview = document.getElementById('imagePreview');
@@ -55,7 +55,6 @@
             }
         });
         
-        // Form submission
         const form = document.getElementById('createPostForm');
         form.addEventListener('submit', async function(e) {
             e.preventDefault();

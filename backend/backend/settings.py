@@ -1,8 +1,8 @@
 import os
 from pathlib import Path
 
-# BASE_DIR should point to 'backend' folder
-BASE_DIR = Path(__file__).resolve().parent.parent  # Points to socialmedia-app/backend
+# BASE_DIR
+BASE_DIR = Path(__file__).resolve().parent.parent 
 
 SECRET_KEY = ''
 
@@ -36,11 +36,10 @@ MIDDLEWARE = [
 
 ROOT_URLCONF = 'backend.urls'
 
-# Templates are in socialmedia-app/frontend/templates
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [os.path.join(BASE_DIR, '../frontend/templates')],  # Go up to socialmedia-app/frontend/templates
+        'DIRS': [os.path.join(BASE_DIR, '../frontend/templates')], 
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -86,21 +85,18 @@ USE_I18N = True
 
 USE_TZ = True
 
-# STATIC FILES CONFIGURATION
 STATIC_URL = 'static/'
 
-# Static files are in socialmedia-app/frontend/static
 STATICFILES_DIRS = [
-    os.path.join(BASE_DIR, '../frontend/static'),  # socialmedia-app/frontend/static
+    os.path.join(BASE_DIR, '../frontend/static'),
 ]
 
 
-# For production: where collectstatic will put files
-STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')  # socialmedia-app/backend/staticfiles
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')  
 
 # MEDIA FILES CONFIGURATION
 MEDIA_URL = '/media/'
-MEDIA_ROOT = os.path.join(BASE_DIR, 'media')  # socialmedia-app/backend/media
+MEDIA_ROOT = os.path.join(BASE_DIR, 'media')  
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
@@ -113,7 +109,6 @@ LOGIN_REDIRECT_URL = '/feed'
 LOGOUT_REDIRECT_URL = '/login'
 LOGIN_URL = '/login'
 
-# REST Framework settings
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework.authentication.SessionAuthentication',
@@ -126,7 +121,6 @@ REST_FRAMEWORK = {
     'PAGE_SIZE': 10
 }
 
-# Create required directories
 os.makedirs(os.path.join(BASE_DIR, '../frontend/static/css'), exist_ok=True)
 os.makedirs(os.path.join(BASE_DIR, '../frontend/static/js'), exist_ok=True)
 os.makedirs(os.path.join(BASE_DIR, 'media/posts'), exist_ok=True)

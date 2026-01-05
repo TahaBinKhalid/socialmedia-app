@@ -446,7 +446,7 @@
         border: 3px solid rgba(255, 255, 255, 0.6);
         margin: 0 auto;
         display: block; ">
-        <!-- Decorative Elements -->
+
         <div class="form-decoration decoration-1"></div>
         <div class="form-decoration decoration-2"></div>
         
@@ -559,7 +559,7 @@
             submitBtn.innerHTML = 'Creating Account... 🚀';
             submitBtn.style.background = 'linear-gradient(135deg, #00D4AA 0%, #4CC9F0 100%)';
             
-            // Add confetti effect on successful submission
+            // confetti effect on successful submission
             setTimeout(() => {
                 if (!form.querySelector('.error')) {
                     createConfetti();
@@ -567,7 +567,7 @@
             }, 500);
         });
         
-        // Input focus effects
+        // Input effects
         const inputs = form.querySelectorAll('input');
         inputs.forEach(input => {
             input.addEventListener('focus', function() {

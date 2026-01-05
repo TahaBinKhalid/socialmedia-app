@@ -9,10 +9,10 @@ def get_profile_picture(request):
     profile = user.profile
     
     if profile.profile_picture:
-        # Return absolute URL
+
         profile_picture_url = profile.profile_picture.url
         if not profile_picture_url.startswith('http'):
-            # Make it an absolute URL
+            
             profile_picture_url = request.build_absolute_uri(profile_picture_url)
         
         return JsonResponse({

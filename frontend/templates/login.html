@@ -521,7 +521,7 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        // Add floating animation to social buttons
+       
         const socialBtns = document.querySelectorAll('.social-btn');
         socialBtns.forEach(btn => {
             btn.addEventListener('mouseenter', function() {
@@ -532,8 +532,6 @@
                 this.style.transform = 'translateY(0) scale(1)';
             });
         });
-        
-        // Add focus effect to form inputs
         const inputs = document.querySelectorAll('.form-group input');
         inputs.forEach(input => {
             input.addEventListener('focus', function() {
@@ -545,10 +543,9 @@
             });
         });
         
-        // Login button click effect
         const loginBtn = document.querySelector('.login-btn');
         loginBtn.addEventListener('click', function(e) {
-            // Create ripple effect
+
             const ripple = document.createElement('span');
             const rect = this.getBoundingClientRect();
             const size = Math.max(rect.width, rect.height);
@@ -574,7 +571,6 @@
             }, 600);
         });
         
-        // Add keyframe for ripple animation
         const style = document.createElement('style');
         style.textContent = `
             @keyframes ripple {
@@ -586,7 +582,6 @@
         `;
         document.head.appendChild(style);
         
-        // Add sparkle effect to header
         const header = document.querySelector('.login-header h1');
         setInterval(() => {
             const sparkle = document.createElement('span');
@@ -609,7 +604,6 @@
             setTimeout(() => sparkle.remove(), 1000);
         }, 1500);
         
-        // Add sparkle animation
         const sparkleStyle = document.createElement('style');
         sparkleStyle.textContent = `
             @keyframes sparklePop {

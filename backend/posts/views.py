@@ -15,11 +15,9 @@ class PostViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.IsAuthenticatedOrReadOnly]
     
     def get_queryset(self):
-        # Return all posts (for feed) or filter as needed
         return Post.objects.all().order_by('-created_at')
     
     def perform_create(self, serializer):
-        # Important: Assign the current user to the post
         serializer.save(user=self.request.user)
     
     @action(detail=True, methods=['post'], permission_classes=[IsAuthenticated])
@@ -49,10 +47,8 @@ class PostViewSet(viewsets.ModelViewSet):
     
     @action(detail=False, methods=['get'], permission_classes=[IsAuthenticated])
     def feed(self, request):
-        # Get users that the current user follows
         following_users = request.user.profile.followers.all()
         
-        # Get posts from followed users and current user
         posts = Post.objects.filter(
             user__in=following_users
         ) | Post.objects.filter(
@@ -129,15 +125,12 @@ def follow_user(request, username):
         
         profile = user_to_follow.profile
         
-        # Check if already following
         is_following = request.user in profile.followers.all()
         
         if is_following:
-            # Unfollow
             profile.followers.remove(request.user)
             following = False
         else:
-            # Follow
             profile.followers.add(request.user)
             following = True
         
@@ -154,8 +147,6 @@ def follow_user(request, username):
         return Response({'success': False, 'error': 'User not found'}, status=404)    
     
 
-
-# In backend/posts/views.py
 @api_view(['GET'])
 def test_follow(request, username):
     user = User.objects.get(username=username)
@@ -176,12 +167,10 @@ def edit_profile(request):
     try:
         profile = request.user.profile
         
-        # Handle JSON data
         if request.content_type == 'application/json':
             data = json.loads(request.body)
             bio = data.get('bio', profile.bio)
             
-            # Update bio
             profile.bio = bio
             profile.save()
             
@@ -194,17 +183,13 @@ def edit_profile(request):
                 }
             })
         
-        # Handle form data (for file uploads)
         elif 'multipart/form-data' in request.content_type:
             bio = request.POST.get('bio', profile.bio)
             profile_picture = request.FILES.get('profile_picture')
             
-            # Update bio
             profile.bio = bio
             
-            # Update profile picture if provided
             if profile_picture:
-                # Delete old picture if not default
                 if profile.profile_picture and 'default.png' not in profile.profile_picture.name:
                     default_storage.delete(profile.profile_picture.path)
                 profile.profile_picture = profile_picture
@@ -244,10 +229,8 @@ def get_profile_picture(request):
     profile = user.profile
     
     if profile.profile_picture:
-        # Return absolute URL
         profile_picture_url = profile.profile_picture.url
         if not profile_picture_url.startswith('http'):
-            # Make it an absolute URL
             profile_picture_url = request.build_absolute_uri(profile_picture_url)
         
         return JsonResponse({

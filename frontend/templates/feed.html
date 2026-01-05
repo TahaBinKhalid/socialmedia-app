@@ -1164,10 +1164,10 @@
 </div>
 
 <script>
-    // ========== DUPLICATE POST PREVENTION SYSTEM ==========
-    const POST_COOLDOWN = 3000; // 3 seconds between posts
-    const SIMILARITY_THRESHOLD = 0.9; // 90% similarity threshold
-    const SIMILAR_CONTENT_COOLDOWN = 10000; // 10 seconds for similar content
+  
+    const POST_COOLDOWN = 3000; 
+    const SIMILARITY_THRESHOLD = 0.9;
+    const SIMILAR_CONTENT_COOLDOWN = 10000; 
     
     let isSubmitting = false;
     let postSubmissionInProgress = false;
@@ -1176,14 +1176,12 @@
     let lastRequestId = '';
     let cooldownInterval = null;
     
-    // Store current user data with local storage caching
     const currentUser = {
         username: '{{ user.username }}',
         profilePicture: localStorage.getItem('profile_picture') || null,
         profilePictureTimestamp: localStorage.getItem('profile_picture_timestamp') || 0
     };
 
-    // Initialize when page loads
     document.addEventListener('DOMContentLoaded', function() {
         console.log('Feed page loaded');
         loadPosts();
@@ -1192,31 +1190,25 @@
         setupEditProfileModal();
         startCooldownTimer();
         
-        // Load profile picture with proper caching
         loadUserProfilePicture();
         
         console.log('Form setup complete');
     });
 
-    // Setup post form - FIXED VERSION
     function setupPostForm() {
         const form = document.getElementById('createPostForm');
         if (!form) return;
         
-        // Clean up any existing event listeners
         form.removeEventListener('submit', handlePostSubmit);
         
-        // Add submit handler with duplicate prevention
         form.addEventListener('submit', handlePostSubmit);
         
-        // Setup image upload handling
         const imageInput = document.getElementById('postImage');
         if (imageInput) {
             imageInput.removeEventListener('change', handleImageUpload);
             imageInput.addEventListener('change', handleImageUpload);
         }
         
-        // Setup textarea auto-resize
         const postContent = document.getElementById('postContent');
         if (postContent) {
             postContent.addEventListener('input', function() {
@@ -1226,7 +1218,6 @@
             });
         }
         
-        // Photo upload button
         const photoLabel = document.querySelector('label[for="postImage"]');
         if (photoLabel) {
             photoLabel.removeEventListener('click', handlePhotoLabelClick);
@@ -1234,35 +1225,30 @@
         }
     }
     
-    // Handle photo label click
     function handlePhotoLabelClick(e) {
         e.preventDefault();
         document.getElementById('postImage').click();
     }
 
-    // Handle post submission with duplicate prevention - FIXED VERSION
     async function handlePostSubmit(e) {
         console.log('Submit handler called at:', Date.now());
         
         e.preventDefault();
-        e.stopImmediatePropagation(); // Prevent multiple handlers
+        e.stopImmediatePropagation(); 
         
         const postContent = document.getElementById('postContent');
         const content = postContent ? postContent.value.trim() : '';
         
-        // Validate content
         if (!content) {
             showNotification('Please write something to post!', 'error');
             return;
         }
         
-        // Check if already submitting
         if (isSubmitting || postSubmissionInProgress) {
             showNotification('Please wait while we process your previous post...', 'warning');
             return;
         }
         
-        // Check cooldown
         const now = Date.now();
         const timeSinceLastPost = now - lastSubmissionTime;
         
@@ -1271,7 +1257,6 @@
             return;
         }
         
-        // Check for similar content
         if (lastSubmittedContent && isSimilarContent(content, lastSubmittedContent)) {
             const timeSinceSimilar = now - lastSubmissionTime;
             if (timeSinceSimilar < SIMILAR_CONTENT_COOLDOWN) {
@@ -1290,7 +1275,6 @@
         const originalBtnText = publishText ? publishText.innerHTML : 'Publish Post';
         
         try {
-            // Disable button and show loading state
             if (submitBtn) {
                 submitBtn.disabled = true;
                 if (publishText) {
@@ -1298,12 +1282,10 @@
                 }
             }
             
-            // Create form data
             const formData = new FormData();
             formData.append('csrfmiddlewaretoken', getCSRFToken());
             formData.append('content', content);
             
-            // Add images if any
             const imageInput = document.getElementById('postImage');
             if (imageInput && imageInput.files) {
                 for (let i = 0; i < imageInput.files.length; i++) {
@@ -1311,12 +1293,10 @@
                 }
             }
             
-            // Generate unique request ID
             const requestId = generateRequestId();
             lastRequestId = requestId;
             formData.append('request_id', requestId);
             
-            // Submit to API
             const response = await fetch('/api/posts/', {
                 method: 'POST',
                 body: formData,
@@ -1328,26 +1308,22 @@
             const data = await response.json();
             
             if (response.ok) {
-                // Reset form completely on success
                 const form = document.getElementById('createPostForm');
                 if (form) {
                     form.reset();
                 }
                 
-                // Manually clear textarea
                 if (postContent) {
                     postContent.value = '';
                     postContent.style.height = 'auto';
                 }
                 
-                // Clear image preview
                 const imagePreview = document.getElementById('imagePreview');
                 if (imagePreview) {
                     imagePreview.innerHTML = '';
                     imagePreview.style.display = 'none';
                 }
                 
-                // Clear file input
                 const postImageInput = document.getElementById('postImage');
                 if (postImageInput) {
                     postImageInput.value = '';
@@ -1355,16 +1331,14 @@
                 
                 showNotification('Post published successfully!', 'success');
                 
-                // Start cooldown timer
                 startCooldownTimer();
                 
-                // Reload posts after short delay
                 setTimeout(() => {
                     loadPosts();
                 }, 500);
                 
             } else {
-                // Check if it's a duplicate error
+                
                 if (response.status === 409 || data.error?.includes('duplicate')) {
                     showNotification('This post has already been submitted.', 'error');
                 } else {
@@ -1377,7 +1351,7 @@
             console.error('Error creating post:', error);
             showNotification('Network error. Please try again.', 'error');
         } finally {
-            // Re-enable submission after cooldown
+          
             setTimeout(() => {
                 isSubmitting = false;
                 postSubmissionInProgress = false;
@@ -1393,21 +1367,17 @@
         return false;
     }
 
-    // Helper function to check content similarity
     function isSimilarContent(content1, content2) {
         if (!content1 || !content2) return false;
         
-        // Simple similarity check - compare normalized strings
         const normalize = (str) => str.toLowerCase().replace(/\s+/g, ' ').trim();
         const norm1 = normalize(content1);
         const norm2 = normalize(content2);
         
-        // If one is substring of another
         if (norm1.includes(norm2) || norm2.includes(norm1)) {
             return true;
         }
         
-        // Calculate Jaccard similarity of words
         const words1 = new Set(norm1.split(' '));
         const words2 = new Set(norm2.split(' '));
         
@@ -1418,12 +1388,10 @@
         return similarity > SIMILARITY_THRESHOLD;
     }
 
-    // Generate unique request ID
     function generateRequestId() {
         return `post_${Date.now()}_${Math.random().toString(36).substr(2, 9)}_${currentUser.username}`;
     }
 
-    // Cooldown timer functions
     function startCooldownTimer() {
         if (cooldownInterval) {
             clearInterval(cooldownInterval);
@@ -1456,7 +1424,6 @@
             cooldownMessage.textContent = `Please wait ${seconds} second${seconds > 1 ? 's' : ''} before posting again`;
             cooldownWarning.style.display = 'flex';
             
-            // Hide after cooldown
             setTimeout(() => {
                 hideCooldownWarning();
             }, remainingTime);
@@ -1472,7 +1439,6 @@
         }
     }
 
-    // Handle image upload
     function handleImageUpload(e) {
         const files = e.target.files;
         const preview = document.getElementById('imagePreview');
@@ -1543,7 +1509,6 @@
         }
     }
 
-    // Update file input after removing images
     function updateImageInput() {
         const imageInput = document.getElementById('postImage');
         if (imageInput) {
@@ -1556,16 +1521,12 @@
         }
     }
 
-    // ========== PROFILE PICTURE HANDLING ==========
-    
-    // FIXED: Load user's profile picture with caching
     async function loadUserProfilePicture() {
         console.log('Loading profile picture...');
         
-        // First check if we have a valid cached picture
         const cachedTimestamp = parseInt(currentUser.profilePictureTimestamp);
         const currentTime = Date.now();
-        const cacheValidDuration = 5 * 60 * 1000; // 5 minutes cache
+        const cacheValidDuration = 5 * 60 * 1000; 
         
         if (currentUser.profilePicture && 
             (currentTime - cachedTimestamp) < cacheValidDuration) {
@@ -1574,7 +1535,6 @@
             return;
         }
         
-        // If no valid cache, fetch from API
         try {
             console.log('Fetching fresh profile picture from API');
             const response = await fetch('/api/get-profile-picture/');
@@ -1587,7 +1547,7 @@
             console.log('Profile picture API response:', data);
             
             if (data && data.profile_picture) {
-                // Save to cache
+              
                 currentUser.profilePicture = data.profile_picture;
                 currentUser.profilePictureTimestamp = Date.now();
                 
@@ -1605,16 +1565,13 @@
         }
     }
 
-    // FIXED: Update profile picture on all avatars
     function updateProfilePicture(profilePictureUrl) {
         console.log('Updating profile picture with URL:', profilePictureUrl);
         
-        // Ensure URL is absolute
         if (profilePictureUrl && !profilePictureUrl.startsWith('http') && !profilePictureUrl.startsWith('/')) {
             profilePictureUrl = '/' + profilePictureUrl;
         }
         
-        // Update all avatar elements
         const avatars = [
             document.getElementById('userProfileAvatar'),
             document.getElementById('userMiniAvatar'),
@@ -1623,22 +1580,18 @@
         
         avatars.forEach(avatar => {
             if (avatar) {
-                // Clear any existing content
                 avatar.innerHTML = '';
                 
-                // Set background image
                 avatar.style.backgroundImage = `url('${profilePictureUrl}')`;
                 avatar.style.backgroundSize = 'cover';
                 avatar.style.backgroundPosition = 'center';
                 avatar.style.backgroundRepeat = 'no-repeat';
                 
-                // Clear gradient/text fallback
                 avatar.style.background = '';
                 avatar.style.color = 'transparent';
             }
         });
         
-        // Update cache
         currentUser.profilePicture = profilePictureUrl;
         currentUser.profilePictureTimestamp = Date.now();
         
@@ -1672,26 +1625,22 @@
             }
         });
         
-        // Clear cache
+        
         currentUser.profilePicture = null;
         localStorage.removeItem('profile_picture');
     }
 
-    // ========== EDIT PROFILE MODAL ==========
     function setupEditProfileModal() {
         const modal = document.getElementById('editProfileModal');
         const form = document.getElementById('editProfileForm');
         
         if (!modal || !form) return;
         
-        // Clean up existing listeners
         modal.removeEventListener('click', handleModalClick);
         form.removeEventListener('submit', handleProfileSubmit);
         
-        // Close modal when clicking outside
         modal.addEventListener('click', handleModalClick);
         
-        // Handle form submission
         form.addEventListener('submit', handleProfileSubmit);
     }
     
@@ -1701,7 +1650,6 @@
         }
     }
     
-    // FIXED: Edit profile form submit handler
     async function handleProfileSubmit(e) {
         e.preventDefault();
         
@@ -1730,26 +1678,22 @@
             console.log('Edit profile response:', data);
             
             if (response.ok && data.success) {
-                // Update bio
                 const userBio = document.getElementById('userBio');
                 if (userBio) {
                     userBio.textContent = data.profile.bio || 'Welcome to SocialApp! 🌟';
                 }
                 
-                // Handle profile picture update
                 if (removePicture) {
                     setDefaultProfilePicture();
                     showNotification('Profile picture removed', 'success');
                 } else if (data.profile.profile_picture) {
-                    // FIX: Clear cache and force reload
+                
                     localStorage.removeItem('profile_picture');
                     localStorage.removeItem('profile_picture_timestamp');
                     
-                    // Update with new picture
                     updateProfilePicture(data.profile.profile_picture);
                     showNotification('Profile updated successfully!', 'success');
                 } else if (profilePicture) {
-                    // If we uploaded a new picture, reload from server
                     setTimeout(() => {
                         loadUserProfilePicture();
                     }, 500);
@@ -1760,7 +1704,6 @@
                 
                 closeEditProfileModal();
                 
-                // Reload the page after a delay to ensure everything is synced
                 setTimeout(() => {
                     location.reload();
                 }, 1000);
@@ -1774,7 +1717,6 @@
         }
     }
 
-    // Edit Profile Modal Functions
     function openEditProfileModal() {
         const modal = document.getElementById('editProfileModal');
         if (!modal) return;
@@ -1782,32 +1724,27 @@
         modal.style.display = 'flex';
         document.body.classList.add('modal-open');
         
-        // Reset form fields
         const editBio = document.getElementById('editBio');
         if (editBio) {
             editBio.value = `{% if user.profile.bio %}{{ user.profile.bio }}{% endif %}`;
         }
         
-        // Reset preview
         const preview = document.getElementById('previewImage');
         if (preview) {
             preview.style.display = 'none';
             preview.src = '';
         }
         
-        // Reset remove checkbox
         const removeCheckbox = document.getElementById('removeProfilePicture');
         if (removeCheckbox) {
             removeCheckbox.checked = false;
         }
         
-        // Reset file input
         const profilePictureInput = document.getElementById('profilePictureInput');
         if (profilePictureInput) {
             profilePictureInput.value = '';
         }
         
-        // Update modal avatar
         updateModalProfileAvatar();
     }
 
@@ -1819,7 +1756,6 @@
         document.body.classList.remove('modal-open');
     }
 
-    // FIXED: Preview profile picture in modal
     function previewProfilePicture(input) {
         const preview = document.getElementById('previewImage');
         const previewContainer = document.getElementById('profilePicturePreview');
@@ -1832,7 +1768,7 @@
                 preview.style.display = 'block';
                 previewContainer.style.display = 'block';
                 
-                // Update modal avatar preview
+                
                 const modalAvatar = document.getElementById('modalProfileAvatar');
                 if (modalAvatar) {
                     modalAvatar.style.backgroundImage = `url(${e.target.result})`;
@@ -1847,12 +1783,10 @@
         }
     }
 
-    // FIXED: Update modal profile avatar when opening
     function updateModalProfileAvatar() {
         const modalAvatar = document.getElementById('modalProfileAvatar');
         if (!modalAvatar) return;
         
-        // If we have a cached profile picture, use it
         if (currentUser.profilePicture) {
             modalAvatar.style.backgroundImage = `url('${currentUser.profilePicture}')`;
             modalAvatar.style.backgroundSize = 'cover';
@@ -1860,7 +1794,7 @@
             modalAvatar.textContent = '';
             modalAvatar.style.color = 'transparent';
         } else {
-            // Otherwise use default avatar
+        
             const usernameInitial = currentUser.username.charAt(0).toUpperCase();
             const hash = currentUser.username.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
             const hue = hash % 360;
@@ -1874,7 +1808,6 @@
         }
     }
 
-    // ========== WHO TO FOLLOW ==========
     async function loadWhoToFollow() {
         try {
             const response = await fetch('/api/users/?limit=10');
@@ -1885,7 +1818,6 @@
             
             whoToFollowList.innerHTML = '';
             
-            // Filter out current user and limit to 5
             const usersToShow = (data.results || []).filter(user => 
                 user.username !== currentUser.username
             ).slice(0, 5);
@@ -1930,7 +1862,6 @@
         }
     }
 
-    // Follow user function
     async function followUser(username, button) {
         try {
             const response = await fetch(`/api/follow/${username}/`, {
@@ -1961,7 +1892,6 @@
         }
     }
 
-    // ========== POST LOADING ==========
     async function loadPosts() {
         try {
             const response = await fetch('/api/posts/feed/');
@@ -2015,7 +1945,6 @@
         const commentsCount = post.comments_count || 0;
         const isLiked = post.is_liked || false;
         
-        // Generate avatar gradient
         const hash = username.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
         const hue = hash % 360;
         const avatarGradient = `linear-gradient(135deg, hsl(${hue}, 70%, 60%), hsl(${(hue + 30) % 360}, 70%, 50%))`;
@@ -2052,7 +1981,6 @@
         return div;
     }
 
-    // Post interaction functions
     async function likePost(postId, button) {
         try {
             const response = await fetch(`/api/posts/${postId}/like/`, {
@@ -2102,9 +2030,8 @@
         }
     }
 
-    // ========== HELPER FUNCTIONS ==========
     function showNotification(message, type = 'info') {
-        // Remove existing notifications
+
         const existingNotifications = document.querySelectorAll('.notification');
         existingNotifications.forEach(notification => {
             if (notification.parentElement) {
@@ -2126,7 +2053,6 @@
         
         document.body.appendChild(notification);
         
-        // Auto remove after 5 seconds
         setTimeout(() => {
             if (notification.parentElement) {
                 notification.remove();

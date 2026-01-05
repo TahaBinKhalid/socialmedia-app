@@ -26,7 +26,6 @@
         <i class="fas fa-edit"></i> Edit Profile
     </button>
     
-    <!-- Add the modal HTML (or include it) -->
     {% include 'edit_profile_modal.html' %}
 {% endif %}
                 {% endif %}
@@ -36,7 +35,7 @@
 
     <!-- Profile Posts -->
     <div class="profile-posts">
-        <h3>Posts by {{ profile_user.username }}</h3>  <!-- Make it clear whose posts -->
+        <h3>Posts by {{ profile_user.username }}</h3>  
         <div class="posts-grid">
             {% for post in posts %}
                 <div class="post-grid-item">
@@ -45,7 +44,7 @@
                     {% else %}
                         <div class="text-post">
                             <p>{{ post.content|truncatechars:100 }}</p>
-                            <small>By: {{ post.user.username }}</small>  <!-- Show who posted -->
+                            <small>By: {{ post.user.username }}</small> 
                         </div>
                     {% endif %}
                 </div>

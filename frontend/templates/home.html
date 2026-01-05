@@ -468,9 +468,9 @@
 </div>
 
 <script>
-    // Add interactive hover effects
+    // hover effects
     document.addEventListener('DOMContentLoaded', function() {
-        // Add ripple effect to buttons
+        // ripple effect of buttons
         const buttons = document.querySelectorAll('.auth-btn');
         buttons.forEach(button => {
             button.addEventListener('mouseenter', function() {
@@ -482,7 +482,7 @@
             });
         });
         
-        // Add parallax effect to floating elements
+        // parallax effect to floating elements
         window.addEventListener('scroll', function() {
             const scrolled = window.pageYOffset;
             const floating1 = document.querySelector('.floating-1');
@@ -497,7 +497,7 @@
             }
         });
         
-        // Animate feature cards on scroll
+        // Animate feature cards while scrolling
         const observerOptions = {
             threshold: 0.2,
             rootMargin: '0px 0px -50px 0px'
@@ -511,8 +511,7 @@
                 }
             });
         }, observerOptions);
-        
-        // Apply to feature cards
+
         const featureCards = document.querySelectorAll('.feature-card');
         featureCards.forEach(card => {
             card.style.opacity = '0';
